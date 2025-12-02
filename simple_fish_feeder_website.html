@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fish Feeder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      font-weight: bold;
+    }
+    select, input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #0077ff;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    button:hover {
+      background: #005ed1;
+    }
+    .box {
+      background: #eee;
+      padding: 10px;
+      border-radius: 5px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Fish Feeder</h2>
+
+    <label>Jenis Ikan</label>
+    <select id="jenis">
+      <option>Nila</option>
+      <option>Lele</option>
+      <option>Gurame</option>
+      <option>Mas</option>
+      <option>Patin</option>
+    </select>
+
+    <label>Jumlah Ikan</label>
+    <input type="number" id="jumlah" min="1" value="1" />
+
+    <label>Waktu (HH:MM)</label>
+    <input type="time" id="waktu" value="12:00" />
+
+    <button onclick="tambahData()">Tambah</button>
+    <button onclick="downloadJSON()" style="background:#555">Download JSON</button>
+
+    <div class="box" id="output">Belum ada data.</div>
+  </div>
+
+  <script>
+    let data = [];
+
+    function refresh() {
+      const box = document.getElementById("output");
+      if (data.length === 0) {
+        box.innerHTML = "Belum ada data.";
+        return;
+      }
+      box.innerHTML = "";
+      data.forEach((d, i) => {
+        box.innerHTML += `${i+1}. ${d.jenis} — ${d.jumlah} ekor — ${d.waktu}<br>`;
+      });
+    }
+
+    function tambahData() {
+      const jenis = document.getElementById("jenis").value;
+      const jumlah = document.getElementById("jumlah").value;
+      const waktu = document.getElementById("waktu").value;
+
+      if (jumlah <= 0) return alert("Jumlah tidak valid!");
+
+      data.push({ jenis, jumlah, waktu });
+      refresh();
+    }
+
+    function downloadJSON() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "fish-feeder.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
